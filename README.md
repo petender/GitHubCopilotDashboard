@@ -14,6 +14,22 @@ It answers three questions:
 
 ---
 
+## Screenshots
+
+**Actual Cost (your plan)** — plan‑aware spend; here an Enterprise seat with no usage limit shows a flat $39/month.
+
+![Actual Cost dashboard](images/01-actual-cost.png)
+
+**Usage Overview** — operations, tokens, models, tools, and per‑session cost with a session name / UUID toggle.
+
+![Usage Overview dashboard](images/02-usage-overview.png)
+
+**Value & Model Comparison** — shadow API‑price cost, cache savings, and per‑model comparison.
+
+![Value & Model Comparison dashboard](images/03-value-comparison.png)
+
+---
+
 ## Table of contents
 
 - [Architecture](#architecture)
