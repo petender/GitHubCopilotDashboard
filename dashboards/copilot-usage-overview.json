@@ -1,0 +1,372 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": { "type": "grafana", "uid": "-- Grafana --" },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "links": [],
+  "liveNow": true,
+  "panels": [
+    {
+      "type": "row",
+      "title": "Activity at a glance",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+      "id": 100,
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "type": "stat",
+      "title": "Chat sessions",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 4, "x": 0, "y": 1 },
+      "id": 1,
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "unit": "short", "thresholds": { "mode": "absolute", "steps": [{ "color": "blue", "value": null }] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "value", "graphMode": "area", "textMode": "auto", "justifyMode": "auto" },
+      "targets": [
+        { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum(copilot_chat_session_count)", "refId": "A" }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "LLM calls",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 4, "x": 4, "y": 1 },
+      "id": 2,
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "unit": "short", "thresholds": { "mode": "absolute", "steps": [{ "color": "purple", "value": null }] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "value", "graphMode": "area", "textMode": "auto", "justifyMode": "auto" },
+      "targets": [
+        { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum(gen_ai_client_operation_duration_count)", "refId": "A" }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Tool calls",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 4, "x": 8, "y": 1 },
+      "id": 3,
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "unit": "short", "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "value", "graphMode": "area", "textMode": "auto", "justifyMode": "auto" },
+      "targets": [
+        { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum(copilot_chat_tool_call_count)", "refId": "A" }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Input tokens",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 4, "x": 12, "y": 1 },
+      "id": 4,
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "unit": "short", "thresholds": { "mode": "absolute", "steps": [{ "color": "orange", "value": null }] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "value", "graphMode": "area", "textMode": "auto", "justifyMode": "auto" },
+      "targets": [
+        { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum(gen_ai_client_token_usage_sum{gen_ai_token_type=\"input\"})", "refId": "A" }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Output tokens",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 4, "x": 16, "y": 1 },
+      "id": 5,
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "unit": "short", "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "value", "graphMode": "area", "textMode": "auto", "justifyMode": "auto" },
+      "targets": [
+        { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum(gen_ai_client_token_usage_sum{gen_ai_token_type=\"output\"})", "refId": "A" }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Lines of code accepted",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 4, "x": 20, "y": 1 },
+      "id": 6,
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "unit": "short", "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "value", "graphMode": "area", "textMode": "auto", "justifyMode": "auto" },
+      "targets": [
+        { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum(copilot_chat_lines_of_code_count)", "refId": "A" }
+      ]
+    },
+    {
+      "type": "row",
+      "title": "Usage over time",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 5 },
+      "id": 101,
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "type": "timeseries",
+      "title": "Operations over time",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 6 },
+      "id": 10,
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "fillOpacity": 15, "stacking": { "mode": "none" }, "showPoints": "never" }, "color": { "mode": "palette-classic" }, "unit": "reqps" }, "overrides": [] },
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["mean", "max"] }, "tooltip": { "mode": "multi", "sort": "desc" } },
+      "targets": [
+        { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum(rate(gen_ai_client_operation_duration_count[$__rate_interval]))", "legendFormat": "LLM calls", "refId": "A" },
+        { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum(rate(copilot_chat_tool_call_count[$__rate_interval]))", "legendFormat": "Tool calls", "refId": "B" },
+        { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum(rate(copilot_chat_agent_invocation_duration_count[$__rate_interval]))", "legendFormat": "Agent invocations", "refId": "C" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Token consumption by model",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 6 },
+      "id": 11,
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "fillOpacity": 20, "stacking": { "mode": "normal" }, "showPoints": "never" }, "color": { "mode": "palette-classic" }, "unit": "short" }, "overrides": [] },
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["sum"] }, "tooltip": { "mode": "multi", "sort": "desc" } },
+      "targets": [
+        { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum by (gen_ai_request_model, gen_ai_token_type) (rate(gen_ai_client_token_usage_sum[$__rate_interval]))", "legendFormat": "{{gen_ai_request_model}} · {{gen_ai_token_type}}", "refId": "A" }
+      ]
+    },
+    {
+      "type": "piechart",
+      "title": "Model usage distribution",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 14 },
+      "id": 12,
+      "fieldConfig": { "defaults": { "color": { "mode": "palette-classic" }, "unit": "short" }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "pieType": "donut", "legend": { "displayMode": "table", "placement": "right", "values": ["value", "percent"] }, "tooltip": { "mode": "single", "sort": "desc" } },
+      "targets": [
+        { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum by (gen_ai_response_model) (gen_ai_client_operation_duration_count)", "legendFormat": "{{gen_ai_response_model}}", "refId": "A" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "LLM response latency (p95) by model",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 14 },
+      "id": 13,
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "fillOpacity": 10, "showPoints": "never" }, "color": { "mode": "palette-classic" }, "unit": "s" }, "overrides": [] },
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["mean", "max"] }, "tooltip": { "mode": "multi", "sort": "desc" } },
+      "targets": [
+        { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "histogram_quantile(0.95, sum by (le, gen_ai_request_model) (rate(gen_ai_client_operation_duration_bucket[$__rate_interval])))", "legendFormat": "{{gen_ai_request_model}}", "refId": "A" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Time to first token (p95)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 14 },
+      "id": 14,
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "fillOpacity": 10, "showPoints": "never" }, "color": { "mode": "palette-classic" }, "unit": "s" }, "overrides": [] },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom", "calcs": [] }, "tooltip": { "mode": "single", "sort": "none" } },
+      "targets": [
+        { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "histogram_quantile(0.95, sum by (le) (rate(copilot_chat_time_to_first_token_bucket[$__rate_interval])))", "legendFormat": "p95 TTFT", "refId": "A" }
+      ]
+    },
+    {
+      "type": "row",
+      "title": "Cache, tools & quality",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 22 },
+      "id": 102,
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "type": "timeseries",
+      "title": "Prompt cache: hits vs creation (spans/s)",
+      "datasource": { "type": "tempo", "uid": "tempo" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 23 },
+      "id": 20,
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "fillOpacity": 15, "showPoints": "never" }, "color": { "mode": "palette-classic" }, "unit": "cps" }, "overrides": [] },
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["mean"] }, "tooltip": { "mode": "multi", "sort": "desc" } },
+      "targets": [
+        { "datasource": { "type": "tempo", "uid": "tempo" }, "queryType": "traceql", "query": "{ span.gen_ai.usage.cache_read.input_tokens > 0 } | rate()", "legendFormat": "Cache hits", "refId": "A" },
+        { "datasource": { "type": "tempo", "uid": "tempo" }, "queryType": "traceql", "query": "{ span.gen_ai.usage.cache_creation.input_tokens > 0 } | rate()", "legendFormat": "Cache creation", "refId": "B" }
+      ]
+    },
+    {
+      "type": "bargauge",
+      "title": "Top tools by call count",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 23 },
+      "id": 21,
+      "fieldConfig": { "defaults": { "color": { "mode": "continuous-GrYlRd" }, "unit": "short", "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "orientation": "horizontal", "displayMode": "gradient", "showUnfilled": true },
+      "targets": [
+        { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "topk(10, sum by (gen_ai_tool_name) (copilot_chat_tool_call_count))", "legendFormat": "{{gen_ai_tool_name}}", "refId": "A", "instant": true }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Edit acceptance activity",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 31 },
+      "id": 22,
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "bars", "fillOpacity": 60, "stacking": { "mode": "normal" }, "showPoints": "never" }, "color": { "mode": "palette-classic" }, "unit": "short" }, "overrides": [] },
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["sum"] }, "tooltip": { "mode": "multi", "sort": "desc" } },
+      "targets": [
+        { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum by (copilot_chat_edit_source) (rate(copilot_chat_edit_acceptance_count[$__rate_interval]))", "legendFormat": "{{copilot_chat_edit_source}}", "refId": "A" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Errors over time",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 31 },
+      "id": 23,
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "fillOpacity": 20, "showPoints": "never" }, "color": { "mode": "palette-classic" }, "unit": "short" }, "overrides": [] },
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["sum"] }, "tooltip": { "mode": "multi", "sort": "desc" } },
+      "targets": [
+        { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum by (error_type) (rate(gen_ai_client_operation_duration_count{error_type!=\"\"}[$__rate_interval]))", "legendFormat": "LLM · {{error_type}}", "refId": "A" },
+        { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum by (error_type) (rate(copilot_chat_tool_call_count{error_type!=\"\"}[$__rate_interval]))", "legendFormat": "Tool · {{error_type}}", "refId": "B" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Tool call latency (p95) by tool",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 31 },
+      "id": 24,
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "fillOpacity": 10, "showPoints": "never" }, "color": { "mode": "palette-classic" }, "unit": "ms" }, "overrides": [] },
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["mean", "max"] }, "tooltip": { "mode": "multi", "sort": "desc" } },
+      "targets": [
+        { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "histogram_quantile(0.95, sum by (le, gen_ai_tool_name) (rate(copilot_chat_tool_call_duration_bucket[$__rate_interval])))", "legendFormat": "{{gen_ai_tool_name}}", "refId": "A" }
+      ]
+    },
+    {
+      "type": "row",
+      "title": "Recent activity",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 39 },
+      "id": 103,
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "type": "table",
+      "title": "Recent agent operations",
+      "datasource": { "type": "tempo", "uid": "tempo" },
+      "gridPos": { "h": 9, "w": 24, "x": 0, "y": 40 },
+      "id": 30,
+      "fieldConfig": { "defaults": { "custom": { "align": "auto", "filterable": true } }, "overrides": [] },
+      "options": { "showHeader": true },
+      "targets": [
+        { "datasource": { "type": "tempo", "uid": "tempo" }, "queryType": "traceql", "tableType": "traces", "limit": 20, "query": "{ resource.service.name = \"copilot-chat\" && span.gen_ai.operation.name = \"invoke_agent\" }", "refId": "A" }
+      ]
+    },
+    {
+      "type": "row",
+      "title": "Per-session breakdown (relate tools & models to chat sessions)",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 49 },
+      "id": 104,
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "type": "stat", "title": "Selected session — AI Units",
+      "description": "AIU for the session chosen in the 'Session' dropdown at the top (or click a row in the table below).",
+      "datasource": { "type": "prometheus", "uid": "prometheus" }, "gridPos": { "h": 4, "w": 8, "x": 0, "y": 50 }, "id": 42,
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "unit": "short", "decimals": 2, "thresholds": { "mode": "absolute", "steps": [{ "color": "purple", "value": null }] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "background", "graphMode": "area", "textMode": "auto" },
+      "targets": [ { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum(increase(copilot_session_aiu_nano{${id_field}=\"$session\"}[$__range])) / 1e9", "instant": true, "refId": "A" } ]
+    },
+    {
+      "type": "stat", "title": "Selected session — input tokens",
+      "datasource": { "type": "prometheus", "uid": "prometheus" }, "gridPos": { "h": 4, "w": 8, "x": 8, "y": 50 }, "id": 43,
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "unit": "short", "decimals": 0, "thresholds": { "mode": "absolute", "steps": [{ "color": "orange", "value": null }] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "background", "graphMode": "area", "textMode": "auto" },
+      "targets": [ { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum(increase(copilot_session_input_tokens{${id_field}=\"$session\"}[$__range]))", "instant": true, "refId": "A" } ]
+    },
+    {
+      "type": "stat", "title": "Selected session — output tokens",
+      "datasource": { "type": "prometheus", "uid": "prometheus" }, "gridPos": { "h": 4, "w": 8, "x": 16, "y": 50 }, "id": 44,
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "unit": "short", "decimals": 0, "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "background", "graphMode": "area", "textMode": "auto" },
+      "targets": [ { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum(increase(copilot_session_output_tokens{${id_field}=\"$session\"}[$__range]))", "instant": true, "refId": "A" } ]
+    },
+    {
+      "type": "table",
+      "title": "Chat sessions — usage & AI Units (click a session to select it)",
+      "description": "Each row is a chat conversation (gen_ai.conversation.id). Sort by AIU or tokens to see which sessions/tasks cost the most. Click a Session id to filter the panels above and the drill-down below to that session.",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 9, "w": 24, "x": 0, "y": 54 },
+      "id": 40,
+      "fieldConfig": {
+        "defaults": { "custom": { "align": "auto", "filterable": true } },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "AIU" }, "properties": [ { "id": "custom.cellOptions", "value": { "type": "color-background" } }, { "id": "decimals", "value": 2 }, { "id": "color", "value": { "mode": "continuous-GrYlRd" } } ] },
+          { "matcher": { "id": "byName", "options": "Session" }, "properties": [ { "id": "links", "value": [ { "title": "Select this session (updates the panels above and the drill-down)", "url": "/d/copilot-usage-overview?${__url_time_range}&var-session=${__value.raw}" } ] } ] }
+        ]
+      },
+      "options": { "showHeader": true, "sortBy": [ { "displayName": "AIU", "desc": true } ] },
+      "transformations": [
+        { "id": "merge", "options": {} },
+        { "id": "organize", "options": { "excludeByName": { "Time": true }, "renameByName": { "gen_ai_conversation_id": "Session", "copilot_session_name": "Session", "gen_ai_request_model": "Model", "Value #A": "AIU", "Value #B": "Input tokens", "Value #C": "Output tokens" } } }
+      ],
+      "targets": [
+        { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum by (${id_field}, gen_ai_request_model) (increase(copilot_session_aiu_nano[$__range])) / 1e9", "format": "table", "instant": true, "refId": "A" },
+        { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum by (${id_field}, gen_ai_request_model) (increase(copilot_session_input_tokens[$__range]))", "format": "table", "instant": true, "refId": "B" },
+        { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum by (${id_field}, gen_ai_request_model) (increase(copilot_session_output_tokens[$__range]))", "format": "table", "instant": true, "refId": "C" }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Session drill-down — tools & models used (pick a session above)",
+      "description": "Traces for the selected chat session. Expand any trace to see the exact tools and models used in that turn. Relates tool/model activity to a specific session.",
+      "datasource": { "type": "tempo", "uid": "tempo" },
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 63 },
+      "id": 41,
+      "fieldConfig": { "defaults": { "custom": { "align": "auto", "filterable": true } }, "overrides": [] },
+      "options": { "showHeader": true },
+      "targets": [
+        { "datasource": { "type": "tempo", "uid": "tempo" }, "queryType": "traceql", "tableType": "traces", "limit": 50, "query": "{ span.gen_ai.conversation.id = \"$session\" || span.copilot_session_name = \"$session\" }", "refId": "A" }
+      ]
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": ["github-copilot", "usage", "opentelemetry"],
+  "templating": {
+    "list": [
+      {
+        "type": "custom",
+        "name": "id_field",
+        "label": "Show sessions as",
+        "description": "Toggle between the readable session name (first user prompt) and the conversation UUID.",
+        "query": "Session name : copilot_session_name, Conversation UUID : gen_ai_conversation_id",
+        "current": { "text": "Session name", "value": "copilot_session_name" },
+        "options": [
+          { "text": "Session name", "value": "copilot_session_name", "selected": true },
+          { "text": "Conversation UUID", "value": "gen_ai_conversation_id", "selected": false }
+        ],
+        "includeAll": false, "multi": false, "hide": 0
+      },
+      {
+        "type": "query",
+        "name": "session",
+        "label": "Session",
+        "description": "Chat sessions seen in the selected range. Drives the selected-session panels and drill-down.",
+        "datasource": { "type": "prometheus", "uid": "prometheus" },
+        "definition": "label_values(copilot_session_aiu_nano, ${id_field})",
+        "query": { "qryType": 1, "query": "label_values(copilot_session_aiu_nano, ${id_field})", "refId": "PrometheusVariableQueryEditor-VariableQuery" },
+        "refresh": 2,
+        "sort": 1,
+        "includeAll": false,
+        "multi": false,
+        "hide": 0,
+        "current": {}
+      }
+    ]
+  },
+  "time": { "from": "now-6h", "to": "now" },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "GitHub Copilot — Usage Overview",
+  "uid": "copilot-usage-overview",
+  "version": 1,
+  "weekStart": ""
+}

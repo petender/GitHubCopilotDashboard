@@ -1,0 +1,14 @@
+// Paste these keys into your VS Code USER settings.json
+// (Ctrl+Shift+P -> "Preferences: Open User Settings (JSON)").
+// Use USER settings, not workspace settings: the OTel SDK initializes early in
+// VS Code startup and workspace settings may load too late.
+// After saving, reload the window (Ctrl+Shift+P -> "Developer: Reload Window").
+{
+  "github.copilot.chat.otel.enabled": true,
+  "github.copilot.chat.otel.exporterType": "otlp-http",
+  "github.copilot.chat.otel.otlpEndpoint": "http://localhost:4318",
+
+  // Phase 1: metadata only (tokens, models, durations) — privacy-safe.
+  // Phase 3: set to true to also capture prompts, responses, and tool arguments.
+  "github.copilot.chat.otel.captureContent": false
+}

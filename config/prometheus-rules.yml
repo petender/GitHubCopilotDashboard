@@ -1,0 +1,145 @@
+groups:
+  # ---------------------------------------------------------------------------
+  # MODEL PRICE TABLE  (EDIT ME)
+  # USD per 1,000,000 tokens. One trio (input / output / cached-input) per model.
+  # The model label must match gen_ai_request_model exactly (see Prometheus).
+  # Add a block for every model you use; models without a price produce no cost.
+  # Values below are representative public list prices — adjust to your contract.
+  # ---------------------------------------------------------------------------
+  - name: copilot-model-prices
+    interval: 30s
+    rules:
+      # claude-opus-4.8
+      - record: copilot_price_input_usd_per_mtok
+        expr: label_replace(vector(15), "gen_ai_request_model", "claude-opus-4.8", "", "")
+      - record: copilot_price_output_usd_per_mtok
+        expr: label_replace(vector(75), "gen_ai_request_model", "claude-opus-4.8", "", "")
+      - record: copilot_price_cached_usd_per_mtok
+        expr: label_replace(vector(1.5), "gen_ai_request_model", "claude-opus-4.8", "", "")
+
+      # gpt-4o-mini-2024-07-18
+      - record: copilot_price_input_usd_per_mtok
+        expr: label_replace(vector(0.15), "gen_ai_request_model", "gpt-4o-mini-2024-07-18", "", "")
+      - record: copilot_price_output_usd_per_mtok
+        expr: label_replace(vector(0.60), "gen_ai_request_model", "gpt-4o-mini-2024-07-18", "", "")
+      - record: copilot_price_cached_usd_per_mtok
+        expr: label_replace(vector(0.075), "gen_ai_request_model", "gpt-4o-mini-2024-07-18", "", "")
+
+      # gpt-4o
+      - record: copilot_price_input_usd_per_mtok
+        expr: label_replace(vector(2.5), "gen_ai_request_model", "gpt-4o", "", "")
+      - record: copilot_price_output_usd_per_mtok
+        expr: label_replace(vector(10), "gen_ai_request_model", "gpt-4o", "", "")
+      - record: copilot_price_cached_usd_per_mtok
+        expr: label_replace(vector(1.25), "gen_ai_request_model", "gpt-4o", "", "")
+
+      # claude-sonnet-4.5
+      - record: copilot_price_input_usd_per_mtok
+        expr: label_replace(vector(3), "gen_ai_request_model", "claude-sonnet-4.5", "", "")
+      - record: copilot_price_output_usd_per_mtok
+        expr: label_replace(vector(15), "gen_ai_request_model", "claude-sonnet-4.5", "", "")
+      - record: copilot_price_cached_usd_per_mtok
+        expr: label_replace(vector(0.30), "gen_ai_request_model", "claude-sonnet-4.5", "", "")
+
+  # ---------------------------------------------------------------------------
+  # COST MODEL
+  # Shadow API cost = input*price_in + output*price_out, then credit back the
+  # cache discount on cache-read tokens (cache savings). Reasoning tokens are
+  # already counted inside output_tokens, so they are shown informationally
+  # only and not double-charged. AIU cost uses Copilot's own billing unit.
+  # ---------------------------------------------------------------------------
+  - name: copilot-cost
+    interval: 30s
+    rules:
+      - record: copilot_cost_input_usd
+        expr: |
+          (sum by (gen_ai_request_model) (gen_ai_client_token_usage_sum{gen_ai_token_type="input"}) / 1e6)
+          * on (gen_ai_request_model) group_left() copilot_price_input_usd_per_mtok
+
+      - record: copilot_cost_output_usd
+        expr: |
+          (sum by (gen_ai_request_model) (gen_ai_client_token_usage_sum{gen_ai_token_type="output"}) / 1e6)
+          * on (gen_ai_request_model) group_left() copilot_price_output_usd_per_mtok
+
+      - record: copilot_cost_cache_savings_usd
+        expr: |
+          (sum by (gen_ai_request_model) (copilot_tokens_cache_read) / 1e6)
+          * on (gen_ai_request_model) group_left()
+            (copilot_price_input_usd_per_mtok - copilot_price_cached_usd_per_mtok)
+
+      - record: copilot_cost_gross_usd
+        expr: copilot_cost_input_usd + on (gen_ai_request_model) copilot_cost_output_usd
+
+      - record: copilot_cost_net_usd
+        expr: |
+          copilot_cost_gross_usd
+          - on (gen_ai_request_model) (copilot_cost_cache_savings_usd or (copilot_cost_gross_usd * 0))
+
+      # AIU price: USD per AI Unit. EDIT to your plan's premium-request rate.
+      - record: copilot_cost_aiu_usd
+        expr: (sum by (gen_ai_request_model) (copilot_usage_aiu_nano) / 1e9) * 0.04
+
+  # ---------------------------------------------------------------------------
+  # COPILOT PLAN TABLE  (EDIT ME)
+  # One row per plan, selected in the dashboard via the `plan` dropdown.
+  #   seat_usd            : fixed monthly price per seat (accurate, from GitHub).
+  #   included_aiu        : monthly allowance expressed in AI Units — the SAME
+  #                         unit as copilot_usage_nano_aiu / 1e9. GitHub does NOT
+  #                         publish an AIU allowance directly, so CALIBRATE this:
+  #                         compare your GitHub billing page's month-to-date
+  #                         premium-request/credit usage against the dashboard's
+  #                         "AIU used" and set this so "used vs allowance" lines up.
+  #   overage_usd_per_aiu : marginal cost per AI Unit beyond the allowance.
+  #                         Default 0 — Enterprise overage requires an admin
+  #                         budget opt-in and is often capped at $0.
+  # NOTE: paid plans have UNLIMITED base usage (no token cap). The only variable
+  # cost is AIU/credit overage beyond the allowance; tokens are usage, not a cap.
+  # ---------------------------------------------------------------------------
+  - name: copilot-plans
+    interval: 60s
+    rules:
+      # ---- seat price (USD / month) ----
+      - record: copilot_plan_seat_usd
+        expr: label_replace(vector(0),   "plan", "free",       "", "")
+      - record: copilot_plan_seat_usd
+        expr: label_replace(vector(10),  "plan", "pro",        "", "")
+      - record: copilot_plan_seat_usd
+        expr: label_replace(vector(39),  "plan", "pro-plus",   "", "")
+      - record: copilot_plan_seat_usd
+        expr: label_replace(vector(19),  "plan", "business",   "", "")
+      - record: copilot_plan_seat_usd
+        expr: label_replace(vector(39),  "plan", "enterprise", "", "")
+      - record: copilot_plan_seat_usd
+        expr: label_replace(vector(100), "plan", "max",        "", "")
+
+      # ---- monthly allowance (AI Units) — CALIBRATE to your billing page ----
+      - record: copilot_plan_included_aiu
+        expr: label_replace(vector(50),    "plan", "free",       "", "")
+      - record: copilot_plan_included_aiu
+        expr: label_replace(vector(300),   "plan", "pro",        "", "")
+      - record: copilot_plan_included_aiu
+        expr: label_replace(vector(1500),  "plan", "pro-plus",   "", "")
+      - record: copilot_plan_included_aiu
+        expr: label_replace(vector(300),   "plan", "business",   "", "")
+      # Enterprise here has NO usage limit (unlimited premium requests), so the
+      # allowance is a large sentinel (1e12) meaning "unlimited". Dashboards map
+      # values this large to "Unlimited". Change to a real number if your
+      # enterprise sets a per-seat cap.
+      - record: copilot_plan_included_aiu
+        expr: label_replace(vector(1e12),  "plan", "enterprise", "", "")
+      - record: copilot_plan_included_aiu
+        expr: label_replace(vector(10000), "plan", "max",        "", "")
+
+      # ---- overage rate (USD per AI Unit beyond allowance) — EDIT if metered ----
+      - record: copilot_plan_overage_usd_per_aiu
+        expr: label_replace(vector(0), "plan", "free",       "", "")
+      - record: copilot_plan_overage_usd_per_aiu
+        expr: label_replace(vector(0), "plan", "pro",        "", "")
+      - record: copilot_plan_overage_usd_per_aiu
+        expr: label_replace(vector(0), "plan", "pro-plus",   "", "")
+      - record: copilot_plan_overage_usd_per_aiu
+        expr: label_replace(vector(0), "plan", "business",   "", "")
+      - record: copilot_plan_overage_usd_per_aiu
+        expr: label_replace(vector(0), "plan", "enterprise", "", "")
+      - record: copilot_plan_overage_usd_per_aiu
+        expr: label_replace(vector(0), "plan", "max",        "", "")

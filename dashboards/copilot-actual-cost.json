@@ -1,0 +1,175 @@
+{
+  "annotations": { "list": [ { "builtIn": 1, "datasource": { "type": "grafana", "uid": "-- Grafana --" }, "enable": true, "hide": true, "iconColor": "rgba(0, 211, 255, 1)", "name": "Annotations & Alerts", "type": "dashboard" } ] },
+  "editable": true,
+  "graphTooltip": 1,
+  "description": "Actual cost you pay GitHub for the selected plan: fixed seat cost + AI Unit (AIU) consumption offset against your plan allowance. Pinned to the current month. Allowance/overage are editable in config/prometheus-rules.yml.",
+  "links": [ { "asDropdown": false, "icon": "dashboard", "tags": [], "title": "Usage Overview", "type": "link", "url": "/d/copilot-usage-overview" }, { "asDropdown": false, "icon": "dashboard", "tags": [], "title": "Value & Model Comparison", "type": "link", "url": "/d/copilot-value-comparison" } ],
+  "panels": [
+    { "type": "row", "title": "Your plan — $plan", "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 }, "id": 100, "collapsed": false, "panels": [] },
+    {
+      "type": "stat", "title": "Seat cost / month (fixed)", "description": "What you pay GitHub regardless of usage.",
+      "datasource": { "type": "prometheus", "uid": "prometheus" }, "gridPos": { "h": 5, "w": 8, "x": 0, "y": 1 }, "id": 101,
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "unit": "currencyUSD", "decimals": 2, "thresholds": { "mode": "absolute", "steps": [{ "color": "blue", "value": null }] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "background", "graphMode": "none", "textMode": "auto" },
+      "targets": [ { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "copilot_plan_seat_usd{plan=\"$plan\"}", "instant": true, "refId": "A" } ]
+    },
+    {
+      "type": "stat", "title": "Monthly AIU allowance", "description": "Included AI Units for this plan. 'Unlimited' means your plan has no usage limit (actual cost = seat price).",
+      "datasource": { "type": "prometheus", "uid": "prometheus" }, "gridPos": { "h": 5, "w": 8, "x": 8, "y": 1 }, "id": 102,
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "unit": "short", "decimals": 0, "mappings": [ { "type": "range", "options": { "from": 100000000000, "to": 1e+18, "result": { "text": "∞ Unlimited", "index": 0 } } } ], "thresholds": { "mode": "absolute", "steps": [{ "color": "purple", "value": null }] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "background", "graphMode": "none", "textMode": "auto" },
+      "targets": [ { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "copilot_plan_included_aiu{plan=\"$plan\"}", "instant": true, "refId": "A" } ]
+    },
+    {
+      "type": "stat", "title": "Overage rate ($/AIU)", "description": "Marginal cost per AI Unit beyond the allowance (0 if capped).",
+      "datasource": { "type": "prometheus", "uid": "prometheus" }, "gridPos": { "h": 5, "w": 8, "x": 16, "y": 1 }, "id": 103,
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "unit": "currencyUSD", "decimals": 3, "thresholds": { "mode": "absolute", "steps": [{ "color": "gray", "value": null }] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "background", "graphMode": "none", "textMode": "auto" },
+      "targets": [ { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "copilot_plan_overage_usd_per_aiu{plan=\"$plan\"}", "instant": true, "refId": "A" } ]
+    },
+    { "type": "row", "title": "This month — consumption vs allowance", "gridPos": { "h": 1, "w": 24, "x": 0, "y": 6 }, "id": 110, "collapsed": false, "panels": [] },
+    {
+      "type": "stat", "title": "AIU used (MTD)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" }, "gridPos": { "h": 6, "w": 5, "x": 0, "y": 7 }, "id": 111,
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "unit": "short", "decimals": 1, "thresholds": { "mode": "absolute", "steps": [{ "color": "purple", "value": null }] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "value", "graphMode": "area", "textMode": "auto" },
+      "targets": [ { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum(increase(copilot_usage_aiu_nano[$__range])) / 1e9", "instant": true, "refId": "A" } ]
+    },
+    {
+      "type": "stat", "title": "AIU remaining",
+      "datasource": { "type": "prometheus", "uid": "prometheus" }, "gridPos": { "h": 6, "w": 5, "x": 5, "y": 7 }, "id": 112,
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "unit": "short", "decimals": 1, "mappings": [ { "type": "range", "options": { "from": 100000000000, "to": 1e+18, "result": { "text": "∞ Unlimited", "index": 0 } } } ], "thresholds": { "mode": "absolute", "steps": [ { "color": "red", "value": null }, { "color": "green", "value": 0 } ] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "value", "graphMode": "none", "textMode": "auto" },
+      "targets": [ { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "scalar(copilot_plan_included_aiu{plan=\"$plan\"}) - scalar(sum(increase(copilot_usage_aiu_nano[$__range])) / 1e9)", "instant": true, "refId": "A" } ]
+    },
+    {
+      "type": "gauge", "title": "Allowance used %",
+      "datasource": { "type": "prometheus", "uid": "prometheus" }, "gridPos": { "h": 6, "w": 4, "x": 10, "y": 7 }, "id": 113,
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "unit": "percentunit", "decimals": 1, "min": 0, "max": 1, "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "orange", "value": 0.7 }, { "color": "red", "value": 0.9 } ] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "showThresholdLabels": false, "showThresholdMarkers": true },
+      "targets": [ { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "scalar(sum(increase(copilot_usage_aiu_nano[$__range])) / 1e9) / scalar(copilot_plan_included_aiu{plan=\"$plan\"})", "instant": true, "refId": "A" } ]
+    },
+    {
+      "type": "stat", "title": "Overage AIU",
+      "datasource": { "type": "prometheus", "uid": "prometheus" }, "gridPos": { "h": 6, "w": 5, "x": 14, "y": 7 }, "id": 114,
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "unit": "short", "decimals": 1, "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "red", "value": 0.001 } ] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "value", "graphMode": "none", "textMode": "auto" },
+      "targets": [ { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "(scalar(sum(increase(copilot_usage_aiu_nano[$__range])) / 1e9) - scalar(copilot_plan_included_aiu{plan=\"$plan\"}) > bool 0) * (scalar(sum(increase(copilot_usage_aiu_nano[$__range])) / 1e9) - scalar(copilot_plan_included_aiu{plan=\"$plan\"}))", "instant": true, "refId": "A" } ]
+    },
+    {
+      "type": "stat", "title": "Total actual cost (MTD)", "description": "Seat cost + AIU overage beyond the allowance.",
+      "datasource": { "type": "prometheus", "uid": "prometheus" }, "gridPos": { "h": 6, "w": 5, "x": 19, "y": 7 }, "id": 115,
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "unit": "currencyUSD", "decimals": 2, "thresholds": { "mode": "absolute", "steps": [{ "color": "blue", "value": null }] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "background", "graphMode": "none", "textMode": "auto" },
+      "targets": [ { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "scalar(copilot_plan_seat_usd{plan=\"$plan\"}) + (scalar(sum(increase(copilot_usage_aiu_nano[$__range])) / 1e9) - scalar(copilot_plan_included_aiu{plan=\"$plan\"}) > bool 0) * (scalar(sum(increase(copilot_usage_aiu_nano[$__range])) / 1e9) - scalar(copilot_plan_included_aiu{plan=\"$plan\"})) * scalar(copilot_plan_overage_usd_per_aiu{plan=\"$plan\"})", "instant": true, "refId": "A" } ]
+    },
+    { "type": "row", "title": "Projection (month-end)", "gridPos": { "h": 1, "w": 24, "x": 0, "y": 13 }, "id": 120, "collapsed": false, "panels": [] },
+    {
+      "type": "stat", "title": "Projected AIU (month-end)", "description": "AIU used × days_in_month ÷ day_of_month.",
+      "datasource": { "type": "prometheus", "uid": "prometheus" }, "gridPos": { "h": 6, "w": 6, "x": 0, "y": 14 }, "id": 121,
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "unit": "short", "decimals": 1, "thresholds": { "mode": "absolute", "steps": [{ "color": "purple", "value": null }] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "value", "graphMode": "none", "textMode": "auto" },
+      "targets": [ { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "scalar(sum(increase(copilot_usage_aiu_nano[$__range])) / 1e9) * scalar(days_in_month()) / scalar(day_of_month())", "instant": true, "refId": "A" } ]
+    },
+    {
+      "type": "gauge", "title": "Projected allowance use %",
+      "datasource": { "type": "prometheus", "uid": "prometheus" }, "gridPos": { "h": 6, "w": 6, "x": 6, "y": 14 }, "id": 122,
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "unit": "percentunit", "decimals": 1, "min": 0, "max": 1.5, "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "orange", "value": 0.8 }, { "color": "red", "value": 1 } ] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "showThresholdLabels": false, "showThresholdMarkers": true },
+      "targets": [ { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "(scalar(sum(increase(copilot_usage_aiu_nano[$__range])) / 1e9) * scalar(days_in_month()) / scalar(day_of_month())) / scalar(copilot_plan_included_aiu{plan=\"$plan\"})", "instant": true, "refId": "A" } ]
+    },
+    {
+      "type": "stat", "title": "Projected overage cost",
+      "datasource": { "type": "prometheus", "uid": "prometheus" }, "gridPos": { "h": 6, "w": 6, "x": 12, "y": 14 }, "id": 123,
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "unit": "currencyUSD", "decimals": 2, "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "red", "value": 0.001 } ] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "value", "graphMode": "none", "textMode": "auto" },
+      "targets": [ { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "(scalar(sum(increase(copilot_usage_aiu_nano[$__range])) / 1e9) * scalar(days_in_month()) / scalar(day_of_month()) - scalar(copilot_plan_included_aiu{plan=\"$plan\"}) > bool 0) * (scalar(sum(increase(copilot_usage_aiu_nano[$__range])) / 1e9) * scalar(days_in_month()) / scalar(day_of_month()) - scalar(copilot_plan_included_aiu{plan=\"$plan\"})) * scalar(copilot_plan_overage_usd_per_aiu{plan=\"$plan\"})", "instant": true, "refId": "A" } ]
+    },
+    {
+      "type": "stat", "title": "Projected total cost (month-end)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" }, "gridPos": { "h": 6, "w": 6, "x": 18, "y": 14 }, "id": 124,
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "unit": "currencyUSD", "decimals": 2, "thresholds": { "mode": "absolute", "steps": [{ "color": "blue", "value": null }] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "background", "graphMode": "none", "textMode": "auto" },
+      "targets": [ { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "scalar(copilot_plan_seat_usd{plan=\"$plan\"}) + (scalar(sum(increase(copilot_usage_aiu_nano[$__range])) / 1e9) * scalar(days_in_month()) / scalar(day_of_month()) - scalar(copilot_plan_included_aiu{plan=\"$plan\"}) > bool 0) * (scalar(sum(increase(copilot_usage_aiu_nano[$__range])) / 1e9) * scalar(days_in_month()) / scalar(day_of_month()) - scalar(copilot_plan_included_aiu{plan=\"$plan\"})) * scalar(copilot_plan_overage_usd_per_aiu{plan=\"$plan\"})", "instant": true, "refId": "A" } ]
+    },
+    { "type": "row", "title": "Usage this month", "gridPos": { "h": 1, "w": 24, "x": 0, "y": 20 }, "id": 130, "collapsed": false, "panels": [] },
+    {
+      "type": "stat", "title": "Input tokens (MTD)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" }, "gridPos": { "h": 6, "w": 4, "x": 0, "y": 21 }, "id": 131,
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "unit": "short", "decimals": 0, "thresholds": { "mode": "absolute", "steps": [{ "color": "orange", "value": null }] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "value", "graphMode": "area", "textMode": "auto" },
+      "targets": [ { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum(increase(gen_ai_client_token_usage_sum{gen_ai_token_type=\"input\"}[$__range]))", "instant": true, "refId": "A" } ]
+    },
+    {
+      "type": "stat", "title": "Output tokens (MTD)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" }, "gridPos": { "h": 6, "w": 4, "x": 4, "y": 21 }, "id": 132,
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "unit": "short", "decimals": 0, "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "value", "graphMode": "area", "textMode": "auto" },
+      "targets": [ { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum(increase(gen_ai_client_token_usage_sum{gen_ai_token_type=\"output\"}[$__range]))", "instant": true, "refId": "A" } ]
+    },
+    {
+      "type": "piechart", "title": "AIU by model (MTD)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" }, "gridPos": { "h": 6, "w": 8, "x": 8, "y": 21 }, "id": 133,
+      "fieldConfig": { "defaults": { "color": { "mode": "palette-classic" }, "unit": "short", "decimals": 2 }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "pieType": "donut", "legend": { "displayMode": "table", "placement": "right", "values": ["value", "percent"] }, "tooltip": { "mode": "single", "sort": "desc" } },
+      "targets": [ { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum by (gen_ai_request_model) (increase(copilot_usage_aiu_nano[$__range])) / 1e9", "legendFormat": "{{gen_ai_request_model}}", "instant": true, "refId": "A" } ]
+    },
+    {
+      "type": "bargauge", "title": "Input tokens by model (MTD)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" }, "gridPos": { "h": 6, "w": 8, "x": 16, "y": 21 }, "id": 134,
+      "fieldConfig": { "defaults": { "color": { "mode": "continuous-BlPu" }, "unit": "short", "decimals": 0, "thresholds": { "mode": "absolute", "steps": [{ "color": "blue", "value": null }] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "orientation": "horizontal", "displayMode": "gradient", "showUnfilled": true },
+      "targets": [ { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum by (gen_ai_request_model) (increase(gen_ai_client_token_usage_sum{gen_ai_token_type=\"input\"}[$__range]))", "legendFormat": "{{gen_ai_request_model}}", "instant": true, "refId": "A" } ]
+    },
+    { "type": "row", "title": "Cost by session (which tasks cost most)", "gridPos": { "h": 1, "w": 24, "x": 0, "y": 27 }, "id": 140, "collapsed": false, "panels": [] },
+    {
+      "type": "table", "title": "AI Unit consumption per chat session (MTD)", "description": "Each row is a chat conversation (gen_ai.conversation.id). Sort by AIU to find the most expensive sessions/tasks.",
+      "datasource": { "type": "prometheus", "uid": "prometheus" }, "gridPos": { "h": 10, "w": 24, "x": 0, "y": 28 }, "id": 141,
+      "fieldConfig": {
+        "defaults": { "custom": { "align": "auto", "filterable": true } },
+        "overrides": [ { "matcher": { "id": "byName", "options": "AIU" }, "properties": [ { "id": "custom.cellOptions", "value": { "type": "color-background" } }, { "id": "decimals", "value": 2 }, { "id": "color", "value": { "mode": "continuous-GrYlRd" } } ] } ]
+      },
+      "options": { "showHeader": true, "sortBy": [ { "displayName": "AIU", "desc": true } ] },
+      "transformations": [
+        { "id": "merge", "options": {} },
+        { "id": "organize", "options": { "excludeByName": { "Time": true }, "renameByName": { "gen_ai_conversation_id": "Session (conversation id)", "gen_ai_request_model": "Model", "Value #A": "AIU", "Value #B": "Input tokens", "Value #C": "Output tokens" } } }
+      ],
+      "targets": [
+        { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum by (gen_ai_conversation_id, gen_ai_request_model) (increase(copilot_session_aiu_nano[$__range])) / 1e9", "format": "table", "instant": true, "refId": "A" },
+        { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum by (gen_ai_conversation_id, gen_ai_request_model) (increase(copilot_session_input_tokens[$__range]))", "format": "table", "instant": true, "refId": "B" },
+        { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum by (gen_ai_conversation_id, gen_ai_request_model) (increase(copilot_session_output_tokens[$__range]))", "format": "table", "instant": true, "refId": "C" }
+      ]
+    }
+  ],
+  "refresh": "5m",
+  "schemaVersion": 39,
+  "tags": ["github-copilot", "cost", "actual"],
+  "templating": {
+    "list": [
+      {
+        "type": "custom",
+        "name": "plan",
+        "label": "Copilot plan",
+        "description": "Selects seat cost + AIU allowance + overage rate from the plan table.",
+        "query": "free,pro,pro-plus,business,enterprise,max",
+        "current": { "text": "enterprise", "value": "enterprise" },
+        "options": [
+          { "text": "free", "value": "free", "selected": false },
+          { "text": "pro", "value": "pro", "selected": false },
+          { "text": "pro-plus", "value": "pro-plus", "selected": false },
+          { "text": "business", "value": "business", "selected": false },
+          { "text": "enterprise", "value": "enterprise", "selected": true },
+          { "text": "max", "value": "max", "selected": false }
+        ],
+        "includeAll": false, "multi": false, "hide": 0
+      }
+    ]
+  },
+  "time": { "from": "now/M", "to": "now" },
+  "timepicker": { "time_options": ["now/M", "now-7d", "now-30d"] },
+  "timezone": "browser",
+  "title": "GitHub Copilot — Actual Cost (your plan)",
+  "uid": "copilot-actual-cost",
+  "version": 1,
+  "weekStart": ""
+}

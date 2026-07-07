@@ -1,0 +1,149 @@
+# OTel Collector: single OTLP entry point, three-way signal fan-out.
+# VS Code Copilot Chat sends all signals to :4318; this collector routes
+# traces -> Tempo, metrics -> Prometheus (scrape), events/logs -> Loki.
+
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+      grpc:
+        endpoint: 0.0.0.0:4317
+
+processors:
+  batch:
+    timeout: 5s
+    send_batch_size: 512
+  # Normalize the service label so dashboards can filter on it consistently.
+  resource:
+    attributes:
+      - key: collector.pipeline
+        value: copilot-telemetry
+        action: upsert
+  # Derive a human-readable session name from the first user prompt (requires
+  # captureContent=true). Falls back to the conversation id when content is not
+  # captured, so the copilot_session_name attribute always exists.
+  transform/session_name:
+    error_mode: ignore
+    trace_statements:
+      - context: span
+        statements:
+          - 'merge_maps(span.attributes, ExtractPatterns(span.attributes["gen_ai.input.messages"], "<userRequest>[^A-Za-z0-9]*(?P<copilot_session_name>[A-Za-z0-9][^<]{1,59})"), "upsert") where span.attributes["gen_ai.operation.name"] == "chat" and span.attributes["gen_ai.input.messages"] != nil'
+          - 'set(span.attributes["copilot_session_name"], span.attributes["gen_ai.conversation.id"]) where span.attributes["gen_ai.operation.name"] == "chat" and span.attributes["copilot_session_name"] == nil'
+
+exporters:
+  # Traces -> Tempo (OTLP/gRPC).
+  otlp/tempo:
+    endpoint: tempo:4317
+    tls:
+      insecure: true
+
+  # Metrics -> exposed for Prometheus to scrape on :8889.
+  # add_metric_suffixes:false keeps names predictable (no _total / unit suffixes),
+  # so PromQL matches the OTel metric names with dots replaced by underscores.
+  prometheus:
+    endpoint: 0.0.0.0:8889
+    add_metric_suffixes: false
+    resource_to_telemetry_conversion:
+      enabled: true
+
+  # Events/logs -> Loki via native OTLP ingestion.
+  otlphttp/loki:
+    endpoint: http://loki:3100/otlp
+    tls:
+      insecure: true
+
+  debug:
+    verbosity: normal
+
+# Connectors sit between pipelines: here the sum connector reads span usage
+# attributes that the token metric does NOT break out (cache reads/writes,
+# reasoning tokens, and Copilot's native AI Units) and turns them into
+# per-model metrics that Prometheus can scrape for accurate cost math.
+connectors:
+  sum:
+    spans:
+      # NOTE: usage values live on BOTH the per-call `chat` span and the
+      # aggregate `invoke_agent` span. We restrict to chat spans so values are
+      # counted exactly once (no double counting).
+      copilot_tokens_cache_read:
+        source_attribute: gen_ai.usage.cache_read.input_tokens
+        conditions:
+          - attributes["gen_ai.operation.name"] == "chat"
+        attributes:
+          - key: gen_ai.request.model
+            default_value: unknown
+      copilot_tokens_cache_creation:
+        source_attribute: gen_ai.usage.cache_creation.input_tokens
+        conditions:
+          - attributes["gen_ai.operation.name"] == "chat"
+        attributes:
+          - key: gen_ai.request.model
+            default_value: unknown
+      copilot_tokens_reasoning:
+        source_attribute: gen_ai.usage.reasoning.output_tokens
+        conditions:
+          - attributes["gen_ai.operation.name"] == "chat"
+        attributes:
+          - key: gen_ai.request.model
+            default_value: unknown
+      copilot_usage_aiu_nano:
+        source_attribute: copilot_chat.copilot_usage_nano_aiu
+        conditions:
+          - attributes["gen_ai.operation.name"] == "chat"
+        attributes:
+          - key: gen_ai.request.model
+            default_value: unknown
+      # Per-conversation (chat session) breakdown, so cost can be attributed to
+      # individual sessions/tasks. gen_ai.conversation.id identifies the session.
+      copilot_session_input_tokens:
+        source_attribute: gen_ai.usage.input_tokens
+        conditions:
+          - attributes["gen_ai.operation.name"] == "chat"
+        attributes:
+          - key: gen_ai.conversation.id
+            default_value: unknown
+          - key: gen_ai.request.model
+            default_value: unknown
+          - key: copilot_session_name
+            default_value: unknown
+      copilot_session_output_tokens:
+        source_attribute: gen_ai.usage.output_tokens
+        conditions:
+          - attributes["gen_ai.operation.name"] == "chat"
+        attributes:
+          - key: gen_ai.conversation.id
+            default_value: unknown
+          - key: gen_ai.request.model
+            default_value: unknown
+          - key: copilot_session_name
+            default_value: unknown
+      copilot_session_aiu_nano:
+        source_attribute: copilot_chat.copilot_usage_nano_aiu
+        conditions:
+          - attributes["gen_ai.operation.name"] == "chat"
+        attributes:
+          - key: gen_ai.conversation.id
+            default_value: unknown
+          - key: gen_ai.request.model
+            default_value: unknown
+          - key: copilot_session_name
+            default_value: unknown
+
+service:
+  telemetry:
+    logs:
+      level: info
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [resource, transform/session_name, batch]
+      exporters: [otlp/tempo, sum]
+    metrics:
+      receivers: [otlp, sum]
+      processors: [resource, batch]
+      exporters: [prometheus]
+    logs:
+      receivers: [otlp]
+      processors: [resource, batch]
+      exporters: [otlphttp/loki]

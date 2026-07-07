@@ -1,0 +1,201 @@
+{
+  "annotations": { "list": [ { "builtIn": 1, "datasource": { "type": "grafana", "uid": "-- Grafana --" }, "enable": true, "hide": true, "iconColor": "rgba(0, 211, 255, 1)", "name": "Annotations & Alerts", "type": "dashboard" } ] },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "links": [ { "asDropdown": false, "icon": "dashboard", "tags": [], "title": "Actual Cost", "type": "link", "url": "/d/copilot-actual-cost" }, { "asDropdown": false, "icon": "dashboard", "tags": [], "title": "Usage Overview", "type": "link", "url": "/d/copilot-usage-overview" } ],
+  "liveNow": true,
+  "description": "SHADOW / VALUE view (not your GitHub bill). Shows what tokens would cost at raw model API list prices, cache savings, and per-model comparison. All numbers honor the time picker.",
+  "panels": [
+    {
+      "type": "row",
+      "title": "Spend in selected window (drive with the time picker)",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+      "id": 100,
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "type": "stat",
+      "title": "Net shadow cost (window)",
+      "description": "Shadow API-price cost accrued within the selected time range (input+output priced, minus cache discount).",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 5, "w": 5, "x": 0, "y": 1 },
+      "id": 101,
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "unit": "currencyUSD", "decimals": 4, "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "value", "graphMode": "area", "textMode": "auto" },
+      "targets": [ { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum(increase(copilot_cost_gross_usd[$__range])) - sum(increase(copilot_cost_cache_savings_usd[$__range]))", "instant": true, "refId": "A" } ]
+    },
+    {
+      "type": "stat",
+      "title": "Gross shadow cost (window)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 5, "w": 5, "x": 5, "y": 1 },
+      "id": 102,
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "unit": "currencyUSD", "decimals": 4, "thresholds": { "mode": "absolute", "steps": [{ "color": "blue", "value": null }] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "value", "graphMode": "area", "textMode": "auto" },
+      "targets": [ { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum(increase(copilot_cost_gross_usd[$__range]))", "instant": true, "refId": "A" } ]
+    },
+    {
+      "type": "stat",
+      "title": "Cache savings (window)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 5, "w": 5, "x": 10, "y": 1 },
+      "id": 103,
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "unit": "currencyUSD", "decimals": 4, "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "value", "graphMode": "area", "textMode": "auto" },
+      "targets": [ { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum(increase(copilot_cost_cache_savings_usd[$__range]))", "instant": true, "refId": "A" } ]
+    },
+    {
+      "type": "stat",
+      "title": "Copilot AIU cost (window)",
+      "description": "Actual Copilot billing view for the selected range.",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 5, "w": 5, "x": 15, "y": 1 },
+      "id": 104,
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "unit": "currencyUSD", "decimals": 4, "thresholds": { "mode": "absolute", "steps": [{ "color": "purple", "value": null }] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "value", "graphMode": "area", "textMode": "auto" },
+      "targets": [ { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum(increase(copilot_cost_aiu_usd[$__range]))", "instant": true, "refId": "A" } ]
+    },
+    {
+      "type": "stat",
+      "title": "AI Units (window)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 5, "w": 4, "x": 20, "y": 1 },
+      "id": 105,
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "unit": "short", "decimals": 3, "thresholds": { "mode": "absolute", "steps": [{ "color": "purple", "value": null }] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "value", "graphMode": "area", "textMode": "auto" },
+      "targets": [ { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum(increase(copilot_usage_aiu_nano[$__range])) / 1e9", "instant": true, "refId": "A" } ]
+    },
+    {
+      "type": "row",
+      "title": "Burn rate & throughput",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 6 },
+      "id": 110,
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "type": "timeseries",
+      "title": "Spend burn rate ($/hour)",
+      "description": "Instantaneous spend velocity. Shadow API price vs actual Copilot AIU cost.",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 7 },
+      "id": 111,
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "fillOpacity": 15, "showPoints": "never" }, "color": { "mode": "palette-classic" }, "unit": "currencyUSD", "decimals": 3 }, "overrides": [] },
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["mean", "max"] }, "tooltip": { "mode": "multi", "sort": "desc" } },
+      "targets": [
+        { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "(sum(rate(copilot_cost_gross_usd[$__rate_interval])) - sum(rate(copilot_cost_cache_savings_usd[$__rate_interval]))) * 3600", "legendFormat": "Shadow $/h", "refId": "A" },
+        { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum(rate(copilot_cost_aiu_usd[$__rate_interval])) * 3600", "legendFormat": "AIU $/h", "refId": "B" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Token throughput (tokens/s)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 7 },
+      "id": 112,
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "fillOpacity": 15, "stacking": { "mode": "normal" }, "showPoints": "never" }, "color": { "mode": "palette-classic" }, "unit": "short" }, "overrides": [] },
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["mean", "max"] }, "tooltip": { "mode": "multi", "sort": "desc" } },
+      "targets": [
+        { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum by (gen_ai_token_type) (rate(gen_ai_client_token_usage_sum[$__rate_interval]))", "legendFormat": "{{gen_ai_token_type}}", "refId": "A" }
+      ]
+    },
+    {
+      "type": "row",
+      "title": "By model (selected window)",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 15 },
+      "id": 120,
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "type": "bargauge",
+      "title": "Net shadow cost by model (window)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 16 },
+      "id": 121,
+      "fieldConfig": { "defaults": { "color": { "mode": "continuous-GrYlRd" }, "unit": "currencyUSD", "decimals": 4, "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "orientation": "horizontal", "displayMode": "gradient", "showUnfilled": true },
+      "targets": [ { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum by (gen_ai_request_model) (increase(copilot_cost_gross_usd[$__range])) - (sum by (gen_ai_request_model) (increase(copilot_cost_cache_savings_usd[$__range])) or sum by (gen_ai_request_model) (increase(copilot_cost_gross_usd[$__range])) * 0)", "legendFormat": "{{gen_ai_request_model}}", "instant": true, "refId": "A" } ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Shadow spend rate by model ($/hour)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 16 },
+      "id": 122,
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "fillOpacity": 15, "showPoints": "never" }, "color": { "mode": "palette-classic" }, "unit": "currencyUSD", "decimals": 3 }, "overrides": [] },
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["mean", "max"] }, "tooltip": { "mode": "multi", "sort": "desc" } },
+      "targets": [ { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "(sum by (gen_ai_request_model) (rate(copilot_cost_gross_usd[$__rate_interval])) - (sum by (gen_ai_request_model) (rate(copilot_cost_cache_savings_usd[$__rate_interval])) or sum by (gen_ai_request_model) (rate(copilot_cost_gross_usd[$__rate_interval])) * 0)) * 3600", "legendFormat": "{{gen_ai_request_model}}", "refId": "A" } ]
+    },
+    {
+      "type": "stat",
+      "title": "Cache hit ratio (window)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 16 },
+      "id": 123,
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "unit": "percentunit", "decimals": 1, "thresholds": { "mode": "absolute", "steps": [ { "color": "red", "value": null }, { "color": "orange", "value": 0.3 }, { "color": "green", "value": 0.6 } ] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "value", "graphMode": "area", "textMode": "auto" },
+      "targets": [ { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum(increase(copilot_tokens_cache_read[$__range])) / sum(increase(gen_ai_client_token_usage_sum{gen_ai_token_type=\"input\"}[$__range]))", "instant": true, "refId": "A" } ]
+    },
+    {
+      "type": "row",
+      "title": "Token detail",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 24 },
+      "id": 130,
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "type": "timeseries",
+      "title": "Cache / reasoning tokens over time",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 16, "x": 0, "y": 25 },
+      "id": 131,
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "fillOpacity": 15, "showPoints": "never" }, "color": { "mode": "palette-classic" }, "unit": "short" }, "overrides": [] },
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["sum"] }, "tooltip": { "mode": "multi", "sort": "desc" } },
+      "targets": [
+        { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum(rate(copilot_tokens_cache_read[$__rate_interval]))", "legendFormat": "cache read", "refId": "A" },
+        { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum(rate(copilot_tokens_cache_creation[$__rate_interval]))", "legendFormat": "cache creation", "refId": "B" },
+        { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum(rate(copilot_tokens_reasoning[$__rate_interval]))", "legendFormat": "reasoning", "refId": "C" }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Per-model breakdown (selected window)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 25 },
+      "id": 132,
+      "fieldConfig": {
+        "defaults": { "custom": { "align": "auto", "filterable": true } },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "Net shadow $" }, "properties": [ { "id": "unit", "value": "currencyUSD" }, { "id": "decimals", "value": 4 } ] },
+          { "matcher": { "id": "byName", "options": "AIU $" }, "properties": [ { "id": "unit", "value": "currencyUSD" }, { "id": "decimals", "value": 4 } ] }
+        ]
+      },
+      "options": { "showHeader": true },
+      "transformations": [
+        { "id": "merge", "options": {} },
+        { "id": "organize", "options": { "excludeByName": { "Time": true }, "renameByName": { "gen_ai_request_model": "Model", "Value #A": "Input tokens", "Value #B": "Output tokens", "Value #C": "Net shadow $", "Value #D": "AIU $" } } }
+      ],
+      "targets": [
+        { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum by (gen_ai_request_model) (increase(gen_ai_client_token_usage_sum{gen_ai_token_type=\"input\"}[$__range]))", "format": "table", "instant": true, "refId": "A" },
+        { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum by (gen_ai_request_model) (increase(gen_ai_client_token_usage_sum{gen_ai_token_type=\"output\"}[$__range]))", "format": "table", "instant": true, "refId": "B" },
+        { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum by (gen_ai_request_model) (increase(copilot_cost_gross_usd[$__range])) - (sum by (gen_ai_request_model) (increase(copilot_cost_cache_savings_usd[$__range])) or sum by (gen_ai_request_model) (increase(copilot_cost_gross_usd[$__range])) * 0)", "format": "table", "instant": true, "refId": "C" },
+        { "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum by (gen_ai_request_model) (increase(copilot_cost_aiu_usd[$__range]))", "format": "table", "instant": true, "refId": "D" }
+      ]
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 39,
+  "tags": ["github-copilot", "shadow", "comparison"],
+  "templating": { "list": [] },
+  "time": { "from": "now-6h", "to": "now" },
+  "timepicker": { "refresh_intervals": ["5s", "10s", "30s", "1m", "5m"], "time_options": ["5m", "15m", "1h", "6h", "12h", "24h"] },
+  "timezone": "browser",
+  "title": "GitHub Copilot — Value & Model Comparison",
+  "uid": "copilot-value-comparison",
+  "version": 1,
+  "weekStart": ""
+}

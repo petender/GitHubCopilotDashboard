@@ -1,0 +1,7 @@
+# Persisted telemetry / local state
+config/grafana/data/
+*.log
+
+# OS noise
+.DS_Store
+Thumbs.db

@@ -1,0 +1,13 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - /etc/prometheus/rules/*.yml
+
+scrape_configs:
+  # Scrape Copilot metrics that the OTel Collector re-exposes in Prometheus format.
+  # This includes both the native Copilot metrics and the sum-connector cost metrics.
+  - job_name: otel-collector
+    static_configs:
+      - targets: ["otel-collector:8889"]
